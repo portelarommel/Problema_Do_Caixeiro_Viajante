@@ -3,6 +3,7 @@
 #include <math.h>
 
 #define SEED 67 
+#define BOUND 100
 
 void gerador_instancias(int n, int grafo[n][n]);
 void armazenador_em_csv(int n, int grafo[n][n]);
@@ -46,10 +47,10 @@ void gerador_instancias(int n, int grafo[n][n])
 
 			int bound = 1000;
 
-			int xa = rand() % bound;
-			int xb = rand() % bound;
-			int ya = rand() % bound;
-			int yb = rand() % bound;
+			int xa = rand() % BOUND;
+			int xb = rand() % BOUND;
+			int ya = rand() % BOUND;
+			int yb = rand() % BOUND;
 			
 			grafo[i][j] = sqrt(pow((xa - xb), 2) + pow((ya - yb), 2));
 
