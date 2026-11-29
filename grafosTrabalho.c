@@ -2,11 +2,27 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <limits.h>
+#include <string.h> 
 
+#define ARQUIVO "grafos.csv"
+#define MAX_LINHA 1024
 
-int main() {
+void le_do_csv(int n, int grafo[n][n]);
+void print_grafo(int n, int grafo[n][n]);
+
+int main(int argc, char *argv[]) {
+
+	if (argc != 2) return -1;
+
+	int n = atoi(argv[1]) + 1;
+
+	int grafo[n][n];
+
+	le_do_csv(n, grafo);
 
     printf("Ola, mundo!\n");
+
+	print_grafo(n, grafo);
 
     return 0;
 }
@@ -177,4 +193,44 @@ int* doisOpt(int n, int grafo[n][n])
     } while(melhorias);
 
     return caminhoAtual;
+}
+
+void le_do_csv(int n, int grafo[n][n]){
+	
+	FILE *arquivo = fopen(ARQUIVO, "r");
+	if (arquivo == NULL) return;
+
+
+	char linha[MAX_LINHA];
+	int num_linha= 0;
+
+	while(fgets(linha, sizeof(linha), arquivo) != NULL)
+	{
+		num_linha++;
+		if (num_linha == 1) continue;
+
+		if(num_linha - 2 == n) break;
+			
+		linha[strcspn(linha, "\r\n")] = '\0';
+
+		char *LIXO = strtok(linha, ",");
+
+		for(int i = 0; i < n; ++i)
+		{
+			char *aresta = strtok(NULL, ",");
+			grafo[num_linha - 2][i] = atoi(aresta);
+		}
+	}
+
+	fclose(arquivo);
+}
+
+void print_grafo(int n, int grafo[n][n]){
+	for(int i = 0; i < n; ++i){
+		for(int j = 0; j < n; ++j){
+			printf("%d    ", grafo[i][j]);
+		}
+		printf("\n");
+	}
+	printf("\n");
 }
