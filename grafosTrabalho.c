@@ -10,7 +10,7 @@
 #define MAX_LINHA 1024
 #define MAX_PASSAGENS 10000 // Proteção contra loop infinito no 2-opt
 
-// Coloque 1 para imprimir o custo do tour a cada passagem do 2-opt
+
 #define DEBUG_2OPT 0
 
 void le_do_csv(int n, int grafo[n][n]);
