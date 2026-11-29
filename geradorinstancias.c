@@ -1,0 +1,102 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+
+void gerador_instancias(int n, int grafo[n][n]);
+void armazenador_em_csv(int n, int grafo[n][n]);
+
+
+// Tamanho do Grafo a ser criado deverá ser passado via terminal 
+// O Tamanho minímo aceitado pelo programa é 4
+
+int main(int argc, char *argv[]){
+
+	if(argc != 2) return -1;
+
+	int n = atoi(argv[1]);
+
+	if (n < 4) return -1;
+
+	int grafo[n][n];
+
+	for(int i = 0; i < n; ++i)
+		for(int j = 0; j < n; ++j)
+			grafo[i][j] = 0;
+
+	gerador_instancias(n, grafo);
+
+	armazenador_em_csv(n, grafo);
+
+	return 0;
+}
+
+
+// Preenche o grafo com números de 0 a 999
+void gerador_instancias(int n, int grafo[n][n])
+{
+	srand(67);
+
+	for(int i = 0; i < n; ++i)
+	{
+		for(int j = i; j < n; ++j)
+		{
+			if (j < i) break;
+
+			int bound = 1000;
+
+			int xa = rand() % bound;
+			int xb = rand() % bound;
+			int ya = rand() % bound;
+			int yb = rand() % bound;
+			
+			grafo[i][j] = sqrt(pow((xa - xb), 2) + pow((ya - yb), 2));
+
+		}
+	}
+
+}
+
+// Armazena o grafo criado em um csv
+
+void armazenador_em_csv(int n, int grafo[n][n])
+{
+	if (n < 2) return; 
+
+	FILE *arquivo = fopen("grafos.csv", "w");
+	if (arquivo == NULL) return;
+
+	fprintf(arquivo, "-,");
+
+	for(int i = 0; i < n + 1; ++i){
+		fprintf(arquivo, "%d", i);
+		if (i == n) break;
+		fprintf(arquivo, ",");
+	}
+
+	fprintf(arquivo, "\n");
+
+
+	for(int i = 0; i < n; ++i){
+		fprintf(arquivo, "%d,", i);
+		for(int j = 0; j < n; ++j){
+			
+			if (j == i) fprintf(arquivo, "0, %d", grafo[i][j]);
+			else fprintf(arquivo, "%d", grafo[i][j]);
+
+			if (j == n - 1) break;
+			fprintf(arquivo, ",");
+		}
+		fprintf(arquivo, "\n");
+	}
+
+	fprintf(arquivo, "%d,", n);
+	for(int i = 0; i < n + 1; ++i){
+		fprintf(arquivo, "0");
+		if (i == n) break;
+		fprintf(arquivo, ",");
+	}
+
+	fprintf(arquivo, "\n");
+
+	fclose(arquivo);
+}
