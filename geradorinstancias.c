@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <math.h>
 
+#define SEED 67 
+
 void gerador_instancias(int n, int grafo[n][n]);
 void armazenador_em_csv(int n, int grafo[n][n]);
 
@@ -34,7 +36,7 @@ int main(int argc, char *argv[]){
 // Preenche o grafo com números de 0 a 999
 void gerador_instancias(int n, int grafo[n][n])
 {
-	srand(67);
+	srand(SEED);
 
 	for(int i = 0; i < n; ++i)
 	{
