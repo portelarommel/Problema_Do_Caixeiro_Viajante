@@ -9,14 +9,14 @@
 #define ARQUIVO         "grafos.csv"
 #define MAX_LINHA       100000
 
-#define MAX_VERTICES    10000
-#define MAX_ITERACOES   5
+#define MAX_VERTICES    10
+#define MAX_ITERACOES   2
 
 void le_do_csv(int n, int **grafo);
 void print_grafo(int n, int **grafo);
-int *insercaoMaisBarata(int n, int **grafo);
-int *vizinhoMaisProximo(int n, int **grafo);
-int *doisOpt(int n, int **grafo);
+int *insercaoMaisBarata(int n, int **grafo, int *custo);
+int *vizinhoMaisProximo(int n, int **grafo, int *custo);
+int *doisOpt(int n, int **grafo, int *custo);
 
 // Serão passados dois parâmetros via terminal
 // O primeiro, q, é a quantidade de vezes que os três algoritmos serão rodados
@@ -44,11 +44,15 @@ int main(int argc, char *argv[]) {
 	fprintf(arquivo, "algoritmo,");
 
 	for(int i = 0; i < q; ++i)
-		fprintf(arquivo, "tempo %d,", i + 1);
+		fprintf(arquivo, "tempo %d, custo %d,", i + 1, i + 1);
 
-	fprintf(arquivo, "media\n");
+	fprintf(arquivo, "media tempo, media custo\n");
 
 	for(int n = 0; n < w;){
+
+		int custo1[q];
+		int custo2[q];
+		int custo3[q];
 
 		if (n < 1000) n += 10;
 		else if (n < 10000) n += 250;
@@ -71,59 +75,68 @@ int main(int argc, char *argv[]) {
 		for(int i = 0; i < q; ++i){
 			struct timespec inicio, fim;
 			clock_gettime(CLOCK_MONOTONIC, &inicio);
-			int *caminho1 = insercaoMaisBarata(n, grafo);
+			int *caminho1 = insercaoMaisBarata(n, grafo, &custo1[i]);
 			clock_gettime(CLOCK_MONOTONIC, &fim);
 			t_segs_1[i] = (fim.tv_sec - inicio.tv_sec) + (fim.tv_nsec - inicio.tv_nsec) / 1e9;
 			free(caminho1);
 
 			struct timespec inicio2, fim2;
 			clock_gettime(CLOCK_MONOTONIC, &inicio2);
-			int *caminho2 = vizinhoMaisProximo(n, grafo);
+			int *caminho2 = vizinhoMaisProximo(n, grafo, &custo2[i]);
 			clock_gettime(CLOCK_MONOTONIC, &fim2);
 			t_segs_2[i] = (fim2.tv_sec - inicio2.tv_sec) + (fim2.tv_nsec - inicio2.tv_nsec) / 1e9;
 			free(caminho2);
 
 			struct timespec inicio3, fim3;
 			clock_gettime(CLOCK_MONOTONIC, &inicio3);
-			int *caminho3 = doisOpt(n, grafo);
+			int *caminho3 = doisOpt(n, grafo, &custo3[i]);
 			clock_gettime(CLOCK_MONOTONIC, &fim3);
 			t_segs_3[i] = (fim3.tv_sec - inicio3.tv_sec) + (fim3.tv_nsec - inicio3.tv_nsec) / 1e9;
 			free(caminho3);
 		}
 
-		double sum = 0;
+		double t_sum = 0;
+		float c_sum = 0;
+
 		fprintf(arquivo, "insercao mais barata,");
 
 		for(int i = 0; i < q; ++i)
 		{
-			fprintf(arquivo, "%lf,", t_segs_1[i]);
-			sum += t_segs_1[i];
+			fprintf(arquivo, "%lf, %d,", t_segs_1[i], custo1[i]);
+			t_sum += t_segs_1[i];
+			c_sum += custo1[i];
 		}
 
-		fprintf(arquivo, "%lf\n", sum/q);
+		fprintf(arquivo, "%lf, %.2f\n", t_sum/q, c_sum/q);
 
 
-		sum = 0;
+		t_sum = 0;
+		c_sum = 0;
+
 		fprintf(arquivo, "vizinho mais proximo,");
 		
 		for(int i = 0; i < q; ++i)
 		{
-			fprintf(arquivo, "%lf,", t_segs_2[i]);
-			sum += t_segs_2[i];
+			fprintf(arquivo, "%lf, %d,", t_segs_2[i], custo2[i]);
+			t_sum += t_segs_2[i];
+			c_sum += custo2[i];
 		}
 
-		fprintf(arquivo, "%lf\n", sum/q);
+		fprintf(arquivo, "%lf, %.2f\n", t_sum/q, c_sum/q);
 
-		sum = 0;
+		t_sum = 0;
+		c_sum = 0;
+
 		fprintf(arquivo, "2-opt,");
 		
 		for(int i = 0; i < q; ++i)
 		{
-			fprintf(arquivo, "%lf,", t_segs_3[i]);
-			sum += t_segs_3[i];
+			fprintf(arquivo, "%lf, %d,", t_segs_3[i], custo3[i]);
+			t_sum += t_segs_3[i];
+			c_sum += custo3[i];
 		}
 
-		fprintf(arquivo, "%lf\n", sum/q);
+		fprintf(arquivo, "%lf, %.2f\n", t_sum/q, c_sum/q);
 		printf("Terminado análise com grafo de %d vértices \n",n);
 
 
@@ -132,7 +145,6 @@ int main(int argc, char *argv[]) {
 		free(grafo);
 		
 	}
-
 
 	fclose(arquivo);
 
@@ -149,9 +161,9 @@ bool simetrico(int n, int **grafo)
 
 // Inserção mais barata, retorna o caminho encontrado pela heurística
 // São necessários no mínimo 3 nós
-int *insercaoMaisBarata(int n, int **grafo)
+int *insercaoMaisBarata(int n, int **grafo, int *custo)
 {
-
+	*custo = 0;
 	if (n < 3) return 0; 
 
     int *vertices = (int *)calloc(n,sizeof(int));
@@ -168,7 +180,11 @@ int *insercaoMaisBarata(int n, int **grafo)
         } while (vertices[aleatorio]);
         vertices[aleatorio] = 1;
         caminhoAtual[i] = aleatorio;
+
+		if (i > 0) *custo += grafo[caminhoAtual[i - 1]][caminhoAtual[i]];
     }
+
+	*custo += grafo[caminhoAtual[2]][caminhoAtual[0]];
 
     int n_atual = 3;
  
@@ -203,6 +219,8 @@ int *insercaoMaisBarata(int n, int **grafo)
 
         vertices[candidatoVertice] = 1;
 
+		*custo += minimoAumento;
+
 		// Insere o vértice escolhido no caminho
         for(int i = n_atual; i > candidatoPos + 1; i--)
         {
@@ -220,8 +238,9 @@ int *insercaoMaisBarata(int n, int **grafo)
 }
 
 // Aplicação do algoritmo guloso vizinho mais próximo, retorna o caminho resultante do algoritmo
-int *vizinhoMaisProximo(int n, int **grafo)
+int *vizinhoMaisProximo(int n, int **grafo, int *custo)
 {
+	*custo = 0;
 
     int *vertices = (int *)calloc(n,sizeof(int));
     int *caminhoAtual = (int *)malloc((n+1)*sizeof(int));
@@ -252,6 +271,8 @@ int *vizinhoMaisProximo(int n, int **grafo)
 			}
 
         }
+
+		*custo += minimoValor;
 		
         caminhoAtual[n_atual] = candidatoVertice;
         vertices[candidatoVertice] = 1;
@@ -260,6 +281,8 @@ int *vizinhoMaisProximo(int n, int **grafo)
     }
 
     caminhoAtual[n_atual] = caminhoAtual[0];
+
+	*custo += grafo[caminhoAtual[n_atual - 1]][caminhoAtual[0]];
 
     free(vertices);
 
@@ -279,9 +302,9 @@ void inverterTrecho(int *caminhoAtual, int inicio, int fim)
     }
 }
 
-int *doisOpt(int n, int **grafo)
+int *doisOpt(int n, int **grafo, int *custo)
 {
-    int *caminhoAtual = vizinhoMaisProximo(n, grafo);
+    int *caminhoAtual = vizinhoMaisProximo(n, grafo, custo);
     bool sim = simetrico(n, grafo);
     bool melhorias; // Falso ao final significa que a rota já está otimizada.
 
@@ -316,6 +339,7 @@ int *doisOpt(int n, int **grafo)
                 if (diferencaCusto > 0)
                 {
                     inverterTrecho(caminhoAtual, i + 1, j);
+					*custo -= diferencaCusto;
                     melhorias = true;
                 }
             }
