@@ -176,7 +176,7 @@ int *insercaoMaisBarata(int n, int **grafo, int *custo, unsigned int *seed)
 	int *vertices = (int *)calloc(n, sizeof(int));
 	int *caminhoAtual = (int *)malloc((n + 1) * sizeof(int));
 
-	// Cria caminho aleatório com 3 vértices (igual ao seu)
+	// Cria caminho aleatório com 3 vértices 
 	for (int i = 0; i < 3 && i < n; i++)
 	{
 		int aleatorio;
@@ -193,7 +193,7 @@ int *insercaoMaisBarata(int n, int **grafo, int *custo, unsigned int *seed)
 
 	int n_atual = 3;
 
-	// ---- NOVO: cache de melhor inserção de cada vértice livre ----
+
 	int *melhorCusto = (int *)malloc(n * sizeof(int));
 	int *melhorPos   = (int *)malloc(n * sizeof(int));
 
@@ -210,10 +210,8 @@ int *insercaoMaisBarata(int n, int **grafo, int *custo, unsigned int *seed)
 		}
 	}
 
-	// ---- NOVO: laço principal em O(n) por iteração ----
 	while (n_atual < n)
 	{
-		// 1) vértice livre com menor custo de inserção
 		int candidatoVertice = -1;
 		int minimoAumento = INT_MAX;
 		for (int i = 0; i < n; i++)
@@ -229,13 +227,11 @@ int *insercaoMaisBarata(int n, int **grafo, int *custo, unsigned int *seed)
 		vertices[candidatoVertice] = 1;
 		*custo += minimoAumento;
 
-		// 2) insere no caminho (igual ao seu)
 		for (int i = n_atual; i > candidatoPos + 1; i--)
 			caminhoAtual[i] = caminhoAtual[i - 1];
 		caminhoAtual[candidatoPos + 1] = candidatoVertice;
 		n_atual++;
 
-		// 3) atualiza o cache dos vértices livres
 		int a = caminhoAtual[candidatoPos];
 		int v = candidatoVertice;
 		int b = caminhoAtual[(candidatoPos + 2) % n_atual];
