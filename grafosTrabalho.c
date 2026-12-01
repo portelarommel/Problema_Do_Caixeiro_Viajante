@@ -9,8 +9,8 @@
 #define ARQUIVO         "grafos.csv"
 #define MAX_LINHA       100000
 
-#define MAX_VERTICES    10
-#define MAX_ITERACOES   2
+#define MAX_VERTICES    10000
+#define MAX_ITERACOES   5
 
 void le_do_csv(int n, int **grafo);
 void print_grafo(int n, int **grafo);
