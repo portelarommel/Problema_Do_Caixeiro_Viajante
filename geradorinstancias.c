@@ -3,8 +3,8 @@
 #include <math.h>
 
 #define SEED 67 
-#define BOUND 100
-#define TAM_GRAFO 15000
+#define BOUND 10000
+#define TAM_GRAFO 10500
 
 void gerador_instancias(int n, int **grafo);
 void armazenador_em_csv(int n, int **grafo);
@@ -52,27 +52,32 @@ void gerador_instancias(int n, int **grafo)
 {
 	srand(SEED);
 
-	for(int i = 0; i < n; ++i)
+	int *x = malloc(n * sizeof(int));
+	int *y = malloc(n * sizeof(int));
+
+	// Uma coordenada por vértice
+	for (int i = 0; i < n; ++i)
 	{
-		for(int j = i; j < n; ++j)
-		{
-			if (j < i) break;
-
-			int bound = 1000;
-
-			int xa = rand() % BOUND;
-			int xb = rand() % BOUND;
-			int ya = rand() % BOUND;
-			int yb = rand() % BOUND;
-			
-			grafo[i][j] = sqrt(pow((xa - xb), 2) + pow((ya - yb), 2));
-			grafo[j][i] = grafo[i][j];
-
-		}
-
-		grafo[i][i] = 0;
+		x[i] = rand() % BOUND;
+		y[i] = rand() % BOUND;
 	}
 
+	for (int i = 0; i < n; ++i)
+	{
+		grafo[i][i] = 0;
+
+		for (int j = i + 1; j < n; ++j)
+		{
+			double dx = x[i] - x[j];
+			double dy = y[i] - y[j];
+
+			grafo[i][j] = (int)lround(sqrt(dx * dx + dy * dy));
+			grafo[j][i] = grafo[i][j];
+		}
+	}
+
+	free(x);
+	free(y);
 }
 
 // Armazena o grafo criado em um csv
